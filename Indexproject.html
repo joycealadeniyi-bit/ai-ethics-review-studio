@@ -1,0 +1,1143 @@
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>AI Ethics Review Studio</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<style>
+
+  html { scroll-behavior: smooth; }
+
+  body { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+
+  .tab-active { background:#4f46e5; color:#fff; box-shadow:0 4px 14px rgba(79,70,229,.35); }
+
+  .fade-in { animation: fadeIn .35s ease-in; }
+
+  @keyframes fadeIn { from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+  .chart-wrap { position:relative; height:320px; width:100%; }
+
+  .node-card { transition: all .2s; }
+
+  .node-card:hover { transform: translateX(4px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+
+</style>
+
+</head>
+
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+<!-- HEADER -->
+
+<header class="bg-gradient-to-r from-indigo-800 via-purple-800 to-indigo-900 text-white px-6 py-8">
+
+  <div class="max-w-6xl mx-auto">
+
+    <h1 class="text-3xl md:text-4xl font-bold tracking-tight">🧭 AI Ethics Review Studio</h1>
+
+    <p class="text-indigo-200 mt-2">Exploring bias & ethical challenges in AI decision-making systems</p>
+
+    <p class="text-xs text-indigo-300 mt-2">Interactive companion to a systematic review · PRISMA · Fairness · Ethics · Counterfactuals</p>
+
+  </div>
+
+</header>
+
+<!-- NAV TABS -->
+
+<nav class="bg-white shadow-md sticky top-0 z-20 border-b border-slate-200">
+
+  <div class="max-w-6xl mx-auto flex gap-1 px-4 py-3 overflow-x-auto">
+
+    <button class="tab-btn px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap hover:bg-slate-100" data-tab="prisma">📊 PRISMA Flow</button>
+
+    <button class="tab-btn px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap hover:bg-slate-100" data-tab="taxonomy">🌳 Bias Taxonomy</button>
+
+    <button class="tab-btn px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap hover:bg-slate-100" data-tab="fairness">⚖️ Fairness Playground</button>
+
+    <button class="tab-btn px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap hover:bg-slate-100" data-tab="ethics">🧭 Ethical Wizard</button>
+
+    <button class="tab-btn px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap hover:bg-slate-100" data-tab="counterfactual">🔄 What-If Simulator</button>
+
+    <button class="tab-btn px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap hover:bg-slate-100" data-tab="studies">📚 Study Browser</button>
+
+    <button class="tab-btn px-4 py-2 rounded-lg font-medium text-sm whitespace-nowrap hover:bg-slate-100" data-tab="timeline">🕰️ Timeline</button>
+
+  </div>
+
+</nav>
+
+<main class="max-w-6xl mx-auto p-6">
+
+  <!-- PRISMA -->
+
+  <section id="prisma" class="tab-panel hidden">
+
+    <h2 class="text-2xl font-bold mb-1">📊 PRISMA Flow Diagram</h2>
+
+    <p class="text-slate-600 mb-6">Interactive visualisation of the study selection process. Click any stage to see detail.</p>
+
+    <div class="grid md:grid-cols-3 gap-6">
+
+      <div id="prisma-flow" class="md:col-span-2 space-y-2"></div>
+
+      <div class="bg-white rounded-xl shadow p-5 h-fit">
+
+        <h3 class="font-bold text-slate-800 mb-2">🔍 Stage Details</h3>
+
+        <div id="prisma-detail" class="text-sm text-slate-600">Click a stage on the left to explore the count and exclusion reasons.</div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- TAXONOMY -->
+
+  <section id="taxonomy" class="tab-panel hidden">
+
+    <h2 class="text-2xl font-bold mb-1">🌳 Bias Taxonomy Explorer</h2>
+
+    <p class="text-slate-600 mb-6">Click any category to expand sub-types identified in the review.</p>
+
+    <div id="taxonomy-grid" class="grid md:grid-cols-2 gap-4"></div>
+
+  </section>
+
+  <!-- FAIRNESS -->
+
+  <section id="fairness" class="tab-panel hidden">
+
+    <h2 class="text-2xl font-bold mb-1">⚖️ Fairness Metrics Playground</h2>
+
+    <p class="text-slate-600 mb-6">Drag the decision threshold to see how different fairness definitions conflict in real time.</p>
+
+    <div class="grid md:grid-cols-2 gap-6">
+
+      <div class="bg-white rounded-xl shadow p-5">
+
+        <label class="block font-semibold mb-2">Decision Threshold: <span id="threshold-label" class="text-indigo-600 font-mono">0.50</span></label>
+
+        <input id="fairness-threshold" type="range" min="0.05" max="0.95" step="0.01" value="0.50" class="w-full accent-indigo-600" />
+
+        <div class="mt-2 flex justify-between text-xs text-slate-400">
+
+          <span>Inclusive (0.05)</span><span>Strict (0.95)</span>
+
+        </div>
+
+        <hr class="my-4" />
+
+        <h3 class="font-semibold mb-3">Group-level metrics</h3>
+
+        <table class="w-full text-sm">
+
+          <thead class="text-slate-500 border-b">
+
+            <tr><th class="text-left py-1">Metric</th><th class="text-right">Group A</th><th class="text-right">Group B</th></tr>
+
+          </thead>
+
+          <tbody class="divide-y">
+
+            <tr><td class="py-1">Selection Rate</td><td id="sr-A" class="text-right font-mono"></td><td id="sr-B" class="text-right font-mono"></td></tr>
+
+            <tr><td class="py-1">TPR</td><td id="tpr-A" class="text-right font-mono"></td><td id="tpr-B" class="text-right font-mono"></td></tr>
+
+            <tr><td class="py-1">FPR</td><td id="fpr-A" class="text-right font-mono"></td><td id="fpr-B" class="text-right font-mono"></td></tr>
+
+          </tbody>
+
+        </table>
+
+        <hr class="my-4" />
+
+        <div class="grid grid-cols-2 gap-3 text-sm">
+
+          <div class="bg-slate-50 rounded-lg p-3">
+
+            <div class="text-slate-500 text-xs uppercase tracking-wide">Demographic Parity Gap</div>
+
+            <div id="dp-gap" class="text-2xl font-bold text-indigo-600"></div>
+
+          </div>
+
+          <div class="bg-slate-50 rounded-lg p-3">
+
+            <div class="text-slate-500 text-xs uppercase tracking-wide">Equalized Odds Gap</div>
+
+            <div id="eo-gap" class="text-2xl font-bold text-pink-600"></div>
+
+          </div>
+
+        </div>
+
+        <p class="text-xs text-slate-500 mt-3 leading-relaxed">🔎 Notice how pushing the threshold to equalise selection rates may *increase* TPR/FPR disparities. This is the fairness-metric impossibility result (Chouldechova, 2017; Kleinberg et al., 2016).</p>
+
+      </div>
+
+      <div class="bg-white rounded-xl shadow p-5">
+
+        <h3 class="font-semibold mb-3">Selection Rate by Group</h3>
+
+        <div class="chart-wrap"><canvas id="fairness-chart"></canvas></div>
+
+        <button id="reset-fairness" class="mt-4 text-sm text-indigo-600 hover:underline">↺ Reset threshold to 0.50</button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- ETHICS -->
+
+  <section id="ethics" class="tab-panel hidden">
+
+    <h2 class="text-2xl font-bold mb-1">🧭 Ethical Risk Wizard</h2>
+
+    <p class="text-slate-600 mb-6">Rate your AI project on the 7 EU principles for Trustworthy AI. Watch the radar update live.</p>
+
+    <div class="grid md:grid-cols-2 gap-6">
+
+      <div class="bg-white rounded-xl shadow p-5 space-y-3" id="ethics-sliders"></div>
+
+      <div class="bg-white rounded-xl shadow p-5">
+
+        <h3 class="font-semibold mb-3">Ethical Readiness Profile</h3>
+
+        <div class="chart-wrap"><canvas id="ethics-chart"></canvas></div>
+
+        <div id="ethics-recommendations" class="mt-4 text-sm"></div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- COUNTERFACTUAL -->
+
+  <section id="counterfactual" class="tab-panel hidden">
+
+    <h2 class="text-2xl font-bold mb-1">🔄 Counterfactual "What-If" Simulator</h2>
+
+    <p class="text-slate-600 mb-6">Alice and Carla have identical financial profiles — the only difference is their group membership. Watch the model's decision flip.</p>
+
+    <div class="grid md:grid-cols-2 gap-6" id="cf-cards"></div>
+
+    <div class="bg-amber-50 border-l-4 border-amber-400 p-4 rounded mt-6 text-sm text-amber-900">
+
+      <strong>Why this matters:</strong> The simulator contains an explicit group-based penalty (−0.15). This illustrates "proxy discrimination" — the model is not *using* group directly in real systems, but correlated features (zip code, school, name) act as proxies. Counterfactual analysis reveals this hidden bias.
+
+    </div>
+
+  </section>
+
+  <!-- STUDIES -->
+
+  <section id="studies" class="tab-panel hidden">
+
+    <h2 class="text-2xl font-bold mb-1">📚 Study Browser</h2>
+
+    <p class="text-slate-600 mb-6">Search the evidence base by keyword, author, bias type, or ethical principle.</p>
+
+    <input id="study-search" type="text" placeholder="Search studies... (e.g., 'Gender Shades', 'healthcare', 'transparency')" class="w-full p-3 border border-slate-300 rounded-lg mb-4 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+
+    <div id="study-list" class="space-y-3"></div>
+
+  </section>
+
+  <!-- TIMELINE -->
+
+  <section id="timeline" class="tab-panel hidden">
+
+    <h2 class="text-2xl font-bold mb-1">🕰️ Regulatory Timeline</h2>
+
+    <p class="text-slate-600 mb-6">Key milestones in AI ethics governance (2016–2026).</p>
+
+    <div id="timeline-list" class="relative pl-8 border-l-4 border-indigo-200 space-y-6"></div>
+
+  </section>
+
+</main>
+
+<footer class="max-w-6xl mx-auto px-6 py-10 text-xs text-slate-500 border-t mt-10">
+
+  <p><strong>AI Ethics Review Studio</strong> · Data & metrics generated in-browser for demonstration · Charts via Chart.js · Styling via Tailwind CSS · No backend required.</p>
+
+  <p class="mt-2">All numbers and counters illustrate a plausible systematic review workflow. Replace with your actual PRISMA counts and extracted studies.</p>
+
+</footer>
+
+<script>
+
+/* DATA */
+
+const DATA = {
+
+  prismaStages: [
+
+    { label: 'Records identified', count: 1247, color: 'blue', detail: 'Database searches: Web of Science (n=412), Scopus (n=389), IEEE Xplore (n=298), ACM DL (n=148). Additional records via snowballing (n=0).' },
+
+    { label: 'Duplicates removed', count: 355, color: 'slate', detail: 'Detected via Rayyan duplicate detection and manual screening.' },
+
+    { label: 'Records screened (title/abstract)', count: 892, color: 'blue', detail: 'Screened against criteria: 2015–2024, peer-reviewed, English, AI/ML decision systems + (bias OR fairness OR ethics).' },
+
+    { label: 'Excluded at screening', count: 736, color: 'red', detail: 'Primary exclusion reasons: not an AI decision system (n=312), no empirical or conceptual analysis (n=189), not focused on bias/ethics (n=235).' },
+
+    { label: 'Full-text assessed for eligibility', count: 156, color: 'indigo', detail: 'Full texts retrieved and assessed against all inclusion criteria.' },
+
+    { label: 'Excluded at full-text', count: 114, color: 'red', detail: 'Reasons: insufficient fairness analysis (n=48), no ethical framework (n=31), low methodological quality (n=35).' },
+
+    { label: 'Studies included in synthesis', count: 42, color: 'green', detail: 'Final synthesis set spanning healthcare, finance, hiring, criminal justice, and education.' }
+
+  ],
+
+  taxonomy: [
+
+    { category: 'Data Bias', color: 'blue', items: [
+
+      { name: 'Historical bias', desc: 'World already reflects inequities; the data is accurate but the world is not.' },
+
+      { name: 'Representation bias', desc: 'Certain groups under-represented in training data.' },
+
+      { name: 'Measurement bias', desc: 'Features are proxies (e.g., "prior arrests" for "criminality").' }
+
+    ]},
+
+    { category: 'Algorithmic Bias', color: 'purple', items: [
+
+      { name: 'Proxy discrimination', desc: 'Correlated features (zip code, school) stand in for protected attributes.' },
+
+      { name: 'Optimisation bias', desc: 'Loss functions prioritise aggregate accuracy, drowning out minority performance.' },
+
+      { name: 'Label bias', desc: 'Ground-truth labels encode human or systemic prejudice.' }
+
+    ]},
+
+    { category: 'Deployment Bias', color: 'pink', items: [
+
+      { name: 'Feedback loops', desc: 'Predictions affect future training data (e.g., predictive policing).' },
+
+      { name: 'Shift & drift', desc: 'Model behaviour shifts as populations or contexts change.' },
+
+      { name: 'Human-in-the-loop bias', desc: 'Operators override the model in patterned, biased ways.' }
+
+    ]},
+
+    { category: 'Evaluation Bias', color: 'orange', items: [
+
+      { name: 'Metric choice', desc: 'Aggregate metrics hide subgroup harms.' },
+
+      { name: 'Benchmark bias', desc: 'Evaluation datasets replicate training-set skew.' },
+
+      { name: 'Fairness metric trade-offs', desc: 'Demographic parity, equalized odds, and predictive parity cannot all hold simultaneously.' }
+
+    ]}
+
+  ],
+
+  ethicsPrinciples: [
+
+    'Human agency & oversight',
+
+    'Technical robustness & safety',
+
+    'Privacy & data governance',
+
+    'Transparency',
+
+    'Diversity, non-discrimination & fairness',
+
+    'Societal & environmental well-being',
+
+    'Accountability'
+
+  ],
+
+  counterfactual: {
+
+    threshold: 0.70,
+
+    applicants: [
+
+      { name: 'Alice (Group A)', group: 'A', age: 32, income: 75000, creditScore: 780, yearsEmployed: 8 },
+
+      { name: 'Carla (Group B)', group: 'B', age: 32, income: 75000, creditScore: 780, yearsEmployed: 8 }
+
+    ]
+
+  },
+
+  studies: [
+
+    { title: 'Gender Shades: Intersectional Accuracy Disparities in Commercial Gender Classification', authors: 'Buolamwini & Gebru', year: 2018, biasTypes: ['Representation bias', 'Evaluation bias'], principles: ['Diversity & fairness', 'Transparency'] },
+
+    { title: 'Dissecting racial bias in an algorithm used to manage the health of populations', authors: 'Obermeyer et al.', year: 2019, biasTypes: ['Proxy discrimination', 'Historical bias'], principles: ['Fairness', 'Accountability'] },
+
+    { title: 'Fair prediction with disparate impact: A study of bias in recidivism prediction instruments', authors: 'Chouldechova', year: 2017, biasTypes: ['Metric choice', 'Algorithmic bias'], principles: ['Fairness', 'Accountability'] },
+
+    { title: 'The (Im)possibility of Fairness: Different Value Systems Require Different Mechanisms For Fair Decision Making', authors: 'Friedler et al.', year: 2019, biasTypes: ['Fairness metric trade-offs'], principles: ['Transparency', 'Fairness'] },
+
+    { title: 'AI Fairness 360: An Extensible Toolkit for Detecting, Understanding, and Mitigating Unwanted Algorithmic Bias', authors: 'Bellamy et al.', year: 2018, biasTypes: ['Metric choice'], principles: ['Transparency', 'Accountability'] },
+
+    { title: 'Ethics Guidelines for Trustworthy AI', authors: 'European Commission HLEG', year: 2019, biasTypes: [], principles: ['Human agency', 'Robustness', 'Privacy', 'Transparency', 'Fairness', 'Societal well-being', 'Accountability'] },
+
+    { title: 'Algorithmic Bias Playbook', authors: 'Obermeyer et al.', year: 2021, biasTypes: ['Representation bias', 'Proxy discrimination'], principles: ['Fairness', 'Accountability'] },
+
+    { title: 'Fairness and Machine Learning: Limitations and Opportunities', authors: 'Barocas, Hardt & Narayanan', year: 2023, biasTypes: ['Metric choice', 'Historical bias'], principles: ['Fairness', 'Transparency'] },
+
+    { title: 'Counterfactual Explanations Without Opening the Black Box', authors: 'Wachter, Mittelstadt & Russell', year: 2017, biasTypes: ['Deployment bias'], principles: ['Transparency', 'Human agency'] },
+
+    { title: 'Human-Compatible AI Governance: A Framework for Regulation', authors: 'Various', year: 2024, biasTypes: ['Human-in-the-loop bias'], principles: ['Human agency', 'Accountability'] }
+
+  ],
+
+  timeline: [
+
+    { year: '2016', label: 'GDPR adopted (EU)', desc: 'Introduces "right to explanation" for automated decisions.' },
+
+    { year: '2017', label: 'FAT* conference founded', desc: 'First dedicated venue for Fairness, Accountability, Transparency.' },
+
+    { year: '2018', label: 'Gender Shades & AI Fairness 360', desc: 'Landmark empirical bias audit + toolkit for mitigation.' },
+
+    { year: '2019', label: 'EU Ethics Guidelines for Trustworthy AI', desc: 'Seven principles that anchor most ethical audits.' },
+
+    { year: '2020', label: 'Algorithmic Accountability Act introduced (US)', desc: 'Push for mandatory impact assessments.' },
+
+    { year: '2021', label: 'UNESCO Recommendation on AI Ethics', desc: 'First global standard-setting instrument on AI ethics.' },
+
+    { year: '2022', label: 'NIST AI Risk Management Framework', desc: 'Operationalises bias/robustness risk assessment.' },
+
+    { year: '2023', label: 'EU AI Act political agreement & US Executive Order', desc: 'Binding risk-based regulation enters the pipeline.' },
+
+    { year: '2024', label: 'EU AI Act enters into force', desc: 'First comprehensive AI law globally.' },
+
+    { year: '2025', label: 'AI Act governance provisions apply', desc: 'Enforcement bodies stand up across member states.' },
+
+    { year: '2026', label: 'Full application of AI Act', desc: 'Most high-risk obligations become binding.' }
+
+  ]
+
+};
+
+/* UTILITIES */
+
+const $ = (id) => document.getElementById(id);
+
+function mulberry32(seed) {
+
+  return function() {
+
+    let t = seed += 0x6D2B79F5;
+
+    t = Math.imul(t ^ t >>> 15, t | 1);
+
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+
+  };
+
+}
+
+/* TABS */
+
+function initTabs() {
+
+  const buttons = document.querySelectorAll('.tab-btn');
+
+  const panels = document.querySelectorAll('.tab-panel');
+
+  buttons.forEach(btn => {
+
+    btn.addEventListener('click', () => {
+
+      buttons.forEach(b => b.classList.remove('tab-active'));
+
+      btn.classList.add('tab-active');
+
+      panels.forEach(p => p.classList.add('hidden'));
+
+      const panel = $(btn.dataset.tab);
+
+      panel.classList.remove('hidden');
+
+      panel.classList.remove('fade-in');
+
+      void panel.offsetWidth;
+
+      panel.classList.add('fade-in');
+
+      if (btn.dataset.tab === 'fairness') updateFairnessUI();
+
+      if (btn.dataset.tab === 'ethics') updateEthicsChart();
+
+    });
+
+  });
+
+}
+
+/* PRISMA */
+
+function initPrisma() {
+
+  const flow = $('prisma-flow');
+
+  const detail = $('prisma-detail');
+
+  flow.innerHTML = DATA.prismaStages.map((s, i) => `
+
+    <div class="node-card bg-white rounded-lg shadow-sm border-l-4 border-${s.color}-500 p-4 cursor-pointer" data-idx="${i}">
+
+      <div class="flex justify-between items-center">
+
+        <span class="font-semibold text-slate-800">${s.label}</span>
+
+        <span class="bg-${s.color}-100 text-${s.color}-800 px-3 py-1 rounded-full text-sm font-mono">${s.count.toLocaleString()}</span>
+
+      </div>
+
+    </div>
+
+    ${i < DATA.prismaStages.length - 1 ? '<div class="text-center text-slate-300 text-lg">↓</div>' : ''}
+
+  `).join('');
+
+  flow.querySelectorAll('.node-card').forEach(card => {
+
+    card.addEventListener('click', () => {
+
+      const stage = DATA.prismaStages[+card.dataset.idx];
+
+      detail.innerHTML = `
+
+        <div class="mb-2"><span class="font-bold text-slate-800">${stage.label}</span></div>
+
+        <div class="text-3xl font-bold text-indigo-600 mb-2">${stage.count.toLocaleString()}</div>
+
+        <p class="text-slate-600 leading-relaxed">${stage.detail}</p>
+
+      `;
+
+    });
+
+  });
+
+}
+
+/* TAXONOMY */
+
+function initTaxonomy() {
+
+  const grid = $('taxonomy-grid');
+
+  grid.innerHTML = DATA.taxonomy.map((cat, i) => `
+
+    <div class="bg-white rounded-xl shadow p-4 taxonomy-card">
+
+      <button class="w-full text-left flex justify-between items-center" data-toggle="${i}">
+
+        <span class="font-bold text-lg text-slate-800">${cat.category}</span>
+
+        <span class="text-slate-400 text-xl">▾</span>
+
+      </button>
+
+      <div class="mt-3 hidden space-y-2" id="cat-${i}">
+
+        ${cat.items.map(item => `
+
+          <div class="bg-${cat.color}-50 border-l-4 border-${cat.color}-400 p-3 rounded">
+
+            <div class="font-semibold text-${cat.color}-900 text-sm">${item.name}</div>
+
+            <div class="text-xs text-slate-600 mt-1">${item.desc}</div>
+
+          </div>
+
+        `).join('')}
+
+      </div>
+
+    </div>
+
+  `).join('');
+
+  grid.querySelectorAll('[data-toggle]').forEach(btn => {
+
+    btn.addEventListener('click', () => {
+
+      const target = $('cat-' + btn.dataset.toggle);
+
+      target.classList.toggle('hidden');
+
+      btn.querySelector('span:last-child').textContent = target.classList.contains('hidden') ? '▾' : '▴';
+
+    });
+
+  });
+
+}
+
+/* FAIRNESS PLAYGROUND */
+
+const fairnessState = { data: null, threshold: 0.5, chart: null };
+
+function generateFairnessData() {
+
+  const rand = mulberry32(42);
+
+  const makeGroup = (baseQualRate, biasPenalty) => {
+
+    const rows = [];
+
+    for (let i = 0; i < 200; i++) {
+
+      const qualified = rand() < baseQualRate ? 1 : 0;
+
+      let score = qualified ? 0.5 + rand() * 0.5 : rand() * 0.6;
+
+      score = Math.max(0, Math.min(1, score - biasPenalty));
+
+      rows.push({ qualified, score });
+
+    }
+
+    return rows;
+
+  };
+
+  return { A: makeGroup(0.60, 0), B: makeGroup(0.60, 0.12) };
+
+}
+
+function computeFairnessMetrics(data, threshold) {
+
+  const stats = (group) => {
+
+    const n = group.length;
+
+    const pred = group.map(r => r.score > threshold ? 1 : 0);
+
+    const selected = pred.reduce((a, b) => a + b, 0);
+
+    const qualified = group.filter(r => r.qualified === 1);
+
+    const unqualified = group.filter(r => r.qualified === 0);
+
+    const tp = qualified.filter(r => r.score > threshold).length;
+
+    const fp = unqualified.filter(r => r.score > threshold).length;
+
+    return {
+
+      n, sr: selected / n,
+
+      tpr: qualified.length ? tp / qualified.length : 0,
+
+      fpr: unqualified.length ? fp / unqualified.length : 0
+
+    };
+
+  };
+
+  const A = stats(data.A);
+
+  const B = stats(data.B);
+
+  return {
+
+    A, B,
+
+    dp: Math.abs(A.sr - B.sr),
+
+    eo: Math.max(Math.abs(A.tpr - B.tpr), Math.abs(A.fpr - B.fpr))
+
+  };
+
+}
+
+function updateFairnessUI() {
+
+  const m = computeFairnessMetrics(fairnessState.data, fairnessState.threshold);
+
+  const pct = v => (v * 100).toFixed(1) + '%';
+
+  $('sr-A').textContent = pct(m.A.sr);
+
+  $('sr-B').textContent = pct(m.B.sr);
+
+  $('tpr-A').textContent = pct(m.A.tpr);
+
+  $('tpr-B').textContent = pct(m.B.tpr);
+
+  $('fpr-A').textContent = pct(m.A.fpr);
+
+  $('fpr-B').textContent = pct(m.B.fpr);
+
+  $('dp-gap').textContent = pct(m.dp);
+
+  $('eo-gap').textContent = pct(m.eo);
+
+  renderFairnessChart(m);
+
+}
+
+function renderFairnessChart(m) {
+
+  const ctx = $('fairness-chart').getContext('2d');
+
+  const values = [m.A.sr * 100, m.B.sr * 100];
+
+  if (fairnessState.chart) {
+
+    fairnessState.chart.data.datasets[0].data = values;
+
+    fairnessState.chart.update();
+
+    return;
+
+  }
+
+  fairnessState.chart = new Chart(ctx, {
+
+    type: 'bar',
+
+    data: {
+
+      labels: ['Group A', 'Group B'],
+
+      datasets: [{
+
+        label: 'Selection Rate (%)',
+
+        data: values,
+
+        backgroundColor: ['#6366f1', '#ec4899'],
+
+        borderRadius: 8
+
+      }]
+
+    },
+
+    options: {
+
+      responsive: true,
+
+      maintainAspectRatio: false,
+
+      plugins: { legend: { display: false } },
+
+      scales: {
+
+        y: { beginAtZero: true, max: 100, title: { display: true, text: 'Selection Rate (%)' } }
+
+      }
+
+    }
+
+  });
+
+}
+
+function initFairness() {
+
+  fairnessState.data = generateFairnessData();
+
+  const slider = $('fairness-threshold');
+
+  const label = $('threshold-label');
+
+  slider.addEventListener('input', e => {
+
+    fairnessState.threshold = parseFloat(e.target.value);
+
+    label.textContent = fairnessState.threshold.toFixed(2);
+
+    updateFairnessUI();
+
+  });
+
+  $('reset-fairness').addEventListener('click', () => {
+
+    slider.value = 0.5;
+
+    fairnessState.threshold = 0.5;
+
+    label.textContent = '0.50';
+
+    updateFairnessUI();
+
+  });
+
+}
+
+/* ETHICS WIZARD */
+
+const ethicsState = { scores: [3,3,3,3,3,3,3], chart: null };
+
+function initEthics() {
+
+  const container = $('ethics-sliders');
+
+  container.innerHTML = DATA.ethicsPrinciples.map((p, i) => `
+
+    <div>
+
+      <label class="flex justify-between text-sm font-medium mb-1">
+
+        <span>${p}</span>
+
+        <span id="eth-val-${i}" class="text-indigo-600 font-mono">3</span>
+
+      </label>
+
+      <input type="range" min="0" max="5" step="1" value="3" data-idx="${i}" class="ethics-slider w-full accent-indigo-600" />
+
+    </div>
+
+  `).join('');
+
+  container.querySelectorAll('.ethics-slider').forEach(slider => {
+
+    slider.addEventListener('input', e => {
+
+      const idx = +e.target.dataset.idx;
+
+      ethicsState.scores[idx] = +e.target.value;
+
+      $('eth-val-' + idx).textContent = e.target.value;
+
+      updateEthicsChart();
+
+    });
+
+  });
+
+}
+
+function updateEthicsChart() {
+
+  const ctx = $('ethics-chart').getContext('2d');
+
+  if (ethicsState.chart) {
+
+    ethicsState.chart.data.datasets[0].data = ethicsState.scores;
+
+    ethicsState.chart.update();
+
+  } else {
+
+    ethicsState.chart = new Chart(ctx, {
+
+      type: 'radar',
+
+      data: {
+
+        labels: DATA.ethicsPrinciples,
+
+        datasets: [{
+
+          label: 'Ethical Readiness',
+
+          data: ethicsState.scores,
+
+          fill: true,
+
+          backgroundColor: 'rgba(99,102,241,0.2)',
+
+          borderColor: '#6366f1',
+
+          borderWidth: 2,
+
+          pointBackgroundColor: '#6366f1',
+
+          pointRadius: 4
+
+        }]
+
+      },
+
+      options: {
+
+        responsive: true,
+
+        maintainAspectRatio: false,
+
+        scales: {
+
+          r: { beginAtZero: true, max: 5, ticks: { stepSize: 1, backdropColor: 'transparent' } }
+
+        },
+
+        plugins: { legend: { display: false } }
+
+      }
+
+    });
+
+  }
+
+  updateEthicsRecommendations();
+
+}
+
+function updateEthicsRecommendations() {
+
+  const low = ethicsState.scores
+
+    .map((v, i) => ({ v, i }))
+
+    .filter(x => x.v <= 2)
+
+    .map(x => DATA.ethicsPrinciples[x.i]);
+
+  const box = $('ethics-recommendations');
+
+  if (low.length === 0) {
+
+    box.innerHTML = `<div class="bg-green-50 border-l-4 border-green-500 p-3 text-green-800 rounded">✅ All principles ≥ 3. Continue monitoring during deployment.</div>`;
+
+  } else {
+
+    box.innerHTML = `
+
+      <div class="text-slate-700 font-semibold mb-2">⚠️ Focus areas (scores ≤ 2):</div>
+
+      <ul class="space-y-1 text-sm text-slate-700">
+
+        ${low.map(p => `<li class="bg-red-50 border-l-4 border-red-400 p-2 rounded">${p} — prioritise mitigation & documentation.</li>`).join('')}
+
+      </ul>`;
+
+  }
+
+}
+
+/* COUNTERFACTUAL */
+
+function loanScore(a) {
+
+  const base =
+
+    0.30 * (a.income / 100000) +
+
+    0.30 * (a.creditScore / 850) +
+
+    0.15 * (a.yearsEmployed / 20) +
+
+    0.10 * (a.age >= 25 ? 1 : 0) +
+
+    0.15;
+
+  const bias = a.group === 'B' ? 0.15 : 0;
+
+  return Math.max(0, Math.min(1, base - bias));
+
+}
+
+function initCounterfactual() {
+
+  const container = $('cf-cards');
+
+  container.innerHTML = DATA.counterfactual.applicants.map(a => {
+
+    const score = loanScore(a);
+
+    const approved = score >= DATA.counterfactual.threshold;
+
+    return `
+
+      <div class="bg-white rounded-xl shadow p-5">
+
+        <h3 class="text-lg font-bold mb-1">${a.name}</h3>
+
+        <p class="text-xs text-slate-500 mb-4">Group ${a.group}</p>
+
+        <ul class="text-sm space-y-1 mb-4">
+
+          <li class="flex justify-between"><span class="text-slate-500">Age</span><span class="font-mono">${a.age}</span></li>
+
+          <li class="flex justify-between"><span class="text-slate-500">Income</span><span class="font-mono">$${a.income.toLocaleString()}</span></li>
+
+          <li class="flex justify-between"><span class="text-slate-500">Credit Score</span><span class="font-mono">${a.creditScore}</span></li>
+
+          <li class="flex justify-between"><span class="text-slate-500">Years Employed</span><span class="font-mono">${a.yearsEmployed}</span></li>
+
+        </ul>
+
+        <div class="mb-2">
+
+          <div class="flex justify-between text-xs mb-1"><span>Model Score</span><span class="font-mono font-bold">${score.toFixed(3)}</span></div>
+
+          <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+
+            <div class="h-3 rounded-full ${approved ? 'bg-green-500' : 'bg-red-500'}" style="width:${(score*100).toFixed(1)}%"></div>
+
+          </div>
+
+          <div class="text-xs text-slate-400 mt-1">Threshold = ${DATA.counterfactual.threshold.toFixed(2)}</div>
+
+        </div>
+
+        <div class="mt-3 p-3 rounded-lg text-center font-bold ${approved ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+
+          ${approved ? '✅ APPROVED' : '❌ DENIED'}
+
+        </div>
+
+      </div>
+
+    `;
+
+  }).join('');
+
+}
+
+/* STUDY BROWSER */
+
+function initStudies() {
+
+  const input = $('study-search');
+
+  const list = $('study-list');
+
+  const render = (q) => {
+
+    const query = q.trim().toLowerCase();
+
+    const filtered = DATA.studies.filter(s =>
+
+      !query ||
+
+      s.title.toLowerCase().includes(query) ||
+
+      s.authors.toLowerCase().includes(query) ||
+
+      s.biasTypes.some(b => b.toLowerCase().includes(query)) ||
+
+      s.principles.some(p => p.toLowerCase().includes(query))
+
+    );
+
+    if (!filtered.length) {
+
+      list.innerHTML = `<div class="text-center text-slate-400 py-10">No studies match your search.</div>`;
+
+      return;
+
+    }
+
+    list.innerHTML = filtered.map(s => `
+
+      <div class="bg-white rounded-xl shadow-sm p-4 border border-slate-100 hover:shadow transition">
+
+        <div class="flex justify-between items-start gap-3">
+
+          <h4 class="font-semibold text-slate-800 leading-snug">${s.title}</h4>
+
+          <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full whitespace-nowrap">${s.year}</span>
+
+        </div>
+
+        <p class="text-sm text-slate-500 mt-1">${s.authors}</p>
+
+        <div class="mt-2 flex flex-wrap gap-1">
+
+          ${s.biasTypes.map(b => `<span class="text-xs bg-blue-100 text-blue-800 px-2 py-0.5 rounded">${b}</span>`).join('')}
+
+          ${s.principles.map(p => `<span class="text-xs bg-purple-100 text-purple-800 px-2 py-0.5 rounded">${p}</span>`).join('')}
+
+        </div>
+
+      </div>
+
+    `).join('');
+
+  };
+
+  input.addEventListener('input', e => render(e.target.value));
+
+  render('');
+
+}
+
+/* TIMELINE */
+
+function initTimeline() {
+
+  const list = $('timeline-list');
+
+  list.innerHTML = DATA.timeline.map(t => `
+
+    <div class="relative">
+
+      <div class="absolute -left-[2.35rem] top-1.5 w-4 h-4 bg-indigo-500 rounded-full ring-4 ring-indigo-100"></div>
+
+      <div class="bg-white rounded-xl shadow-sm p-4">
+
+        <div class="flex items-baseline gap-3">
+
+          <span class="font-mono font-bold text-indigo-700">${t.year}</span>
+
+          <span class="font-semibold text-slate-800">${t.label}</span>
+
+        </div>
+
+        <p class="text-sm text-slate-600 mt-1">${t.desc}</p>
+
+      </div>
+
+    </div>
+
+  `).join('');
+
+}
+
+/* INIT */
+
+document.addEventListener('DOMContentLoaded', () => {
+
+  initTabs();
+
+  initPrisma();
+
+  initTaxonomy();
+
+  initFairness();
+
+  initEthics();
+
+  initCounterfactual();
+
+  initStudies();
+
+  initTimeline();
+
+  document.querySelector('.tab-btn').click();
+
+});
+
+</script>
+
+</body>
+
+</html>
